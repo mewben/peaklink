@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, Type, Image } from "lucide-react";
 
 // Array of background images
 const CANVAS_BACKGROUNDS = [
@@ -18,12 +18,53 @@ export default function Canvas() {
         setCurrentBgIndex((prev) => (prev + 1) % CANVAS_BACKGROUNDS.length);
     };
 
+    const handleAddText = () => {
+        // TODO: Implement add text functionality
+        console.log("Add text clicked");
+    };
+
+    const handleAddPhoto = () => {
+        // TODO: Implement add photo functionality
+        console.log("Add photo clicked");
+    };
+
     return (
-        <div className="w-full flex items-center justify-center py-4">
+        <div className="w-full flex flex-col items-center justify-center py-8">
+            {/* Toolbar Section */}
+            <div className="w-full flex items-center justify-center gap-2 mb-4 px-8">
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleNextBackground}
+                    className="flex items-center gap-2"
+                >
+                    <RefreshCw className="size-4" />
+                    <span>Background</span>
+                </Button>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleAddText}
+                    className="flex items-center gap-2"
+                >
+                    <Type className="size-4" />
+                    <span>Add Text</span>
+                </Button>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleAddPhoto}
+                    className="flex items-center gap-2"
+                >
+                    <Image className="size-4" />
+                    <span>Add Photo</span>
+                </Button>
+            </div>
+
             {/* Canvas Container with 9:16 aspect ratio */}
             <div
                 ref={canvasRef}
-                className="relative w-full rounded-lg shadow-lg overflow-hidden m-8"
+                className="relative w-[80%] rounded-lg shadow-lg overflow-hidden"
                 style={{
                     aspectRatio: "9 / 16",
                     maxHeight: "calc(100vh - 200px)",
@@ -36,18 +77,6 @@ export default function Canvas() {
                         backgroundImage: `url(${CANVAS_BACKGROUNDS[currentBgIndex]})`,
                     }}
                 />
-
-                {/* Background Change Button */}
-                <div className="absolute top-4 right-4 z-10">
-                    <Button
-                        variant="secondary"
-                        size="icon"
-                        onClick={handleNextBackground}
-                        className="bg-white/80 hover:bg-white/90 dark:bg-black/80 dark:hover:bg-black/90 backdrop-blur-sm shadow-md"
-                    >
-                        <RefreshCw className="size-4" />
-                    </Button>
-                </div>
 
                 {/* Grid overlay for design guidance (optional) */}
                 <div
