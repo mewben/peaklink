@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ChevronLeft } from "lucide-react";
+import Canvas from "@/components/Canvas";
 
 export default function Home() {
   return (
@@ -16,7 +17,7 @@ export default function Home() {
           <div className="w-10">
           </div>
         </div>
-        <div className="w-full">TODO:Canvas Here</div>
+        <Canvas />
         <div className="absolute bottom-12 left-0 right-0 w-full p-6">Footer</div>
       </main>
     </div>
