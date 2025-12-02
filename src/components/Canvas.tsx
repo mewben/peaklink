@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { RefreshCw, Type, Image } from "lucide-react";
 import DraggableElement from "./DraggableElement";
@@ -67,6 +67,37 @@ export default function Canvas() {
     const [currentBgIndex, setCurrentBgIndex] = useState(0);
     const [elements, setElements] = useState<CanvasElement[]>(INITIAL_ELEMENTS);
 
+    // Prevent default touch behavior on canvas to stop page zoom
+    useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+
+        const preventZoom = (e: TouchEvent) => {
+            if (e.touches.length > 1) {
+                e.preventDefault();
+            }
+        };
+
+        const preventGestureZoom = (e: Event) => {
+            e.preventDefault();
+        };
+
+        // Prevent pinch zoom on the canvas
+        canvas.addEventListener('touchstart', preventZoom, { passive: false });
+        canvas.addEventListener('touchmove', preventZoom, { passive: false });
+        canvas.addEventListener('gesturestart', preventGestureZoom);
+        canvas.addEventListener('gesturechange', preventGestureZoom);
+        canvas.addEventListener('gestureend', preventGestureZoom);
+
+        return () => {
+            canvas.removeEventListener('touchstart', preventZoom);
+            canvas.removeEventListener('touchmove', preventZoom);
+            canvas.removeEventListener('gesturestart', preventGestureZoom);
+            canvas.removeEventListener('gesturechange', preventGestureZoom);
+            canvas.removeEventListener('gestureend', preventGestureZoom);
+        };
+    }, []);
+
     const handleNextBackground = () => {
         setCurrentBgIndex((prev) => (prev + 1) % CANVAS_BACKGROUNDS.length);
     };
@@ -127,6 +158,7 @@ export default function Canvas() {
                 style={{
                     aspectRatio: "9 / 16",
                     maxHeight: "calc(100vh - 200px)",
+                    touchAction: "none",
                 }}
             >
                 {/* Background Image */}

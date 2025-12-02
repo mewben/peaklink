@@ -25,7 +25,9 @@ export default function DraggableElement({ element, onUpdate }: DraggableElement
             pinch: {
                 from: () => [element.scale, 0],
                 scaleBounds: { min: 0.2, max: 3 },
+                preventDefault: true,
             },
+            eventOptions: { passive: false },
         }
     );
 
