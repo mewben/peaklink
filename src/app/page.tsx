@@ -18,7 +18,9 @@ export default function Home() {
           </div>
         </div>
         <Canvas />
-        <div className="absolute bottom-12 left-0 right-0 w-full p-6">Footer</div>
+        <div className="absolute bottom-12 left-0 right-0 w-full p-6">
+          <Button variant="default" className="w-full rounded-full" size="lg">Next</Button>
+        </div>
       </main>
     </div>
   )
