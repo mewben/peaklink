@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ChevronLeft } from "lucide-react";
-import Canvas2 from "@/components/Canvas2";
+// import Canvas2 from "@/components/Canvas2";
 
 export default function Page2() {
     return (
@@ -17,7 +17,7 @@ export default function Page2() {
                     <div className="w-10">
                     </div>
                 </div>
-                <Canvas2 />
+                {/* <Canvas2 /> */}
                 <div className="absolute bottom-12 left-0 right-0 w-full p-6">
                     <Button variant="default" className="w-full rounded-full" size="lg">Next</Button>
                 </div>
