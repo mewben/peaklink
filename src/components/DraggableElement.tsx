@@ -1,6 +1,6 @@
 "use client";
 
-import { useDrag } from "@use-gesture/react";
+import { useGesture } from "@use-gesture/react";
 import type { CanvasElement } from "./Canvas";
 
 interface DraggableElementProps {
@@ -9,12 +9,23 @@ interface DraggableElementProps {
 }
 
 export default function DraggableElement({ element, onUpdate }: DraggableElementProps) {
-    const bind = useDrag(
-        ({ offset: [x, y] }) => {
-            onUpdate(element.id, { x, y });
+    const bind = useGesture(
+        {
+            onDrag: ({ offset: [x, y] }) => {
+                onUpdate(element.id, { x, y });
+            },
+            onPinch: ({ offset: [scale] }) => {
+                onUpdate(element.id, { scale });
+            },
         },
         {
-            from: () => [element.x, element.y],
+            drag: {
+                from: () => [element.x, element.y],
+            },
+            pinch: {
+                from: () => [element.scale, 0],
+                scaleBounds: { min: 0.2, max: 3 },
+            },
         }
     );
 
