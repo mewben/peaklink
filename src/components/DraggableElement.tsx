@@ -1,88 +1,89 @@
-import { forwardRef } from "react";
-import type { CanvasElement } from "./Canvas";
+import { useSpring } from "@react-spring/web";
+import { CanvasElement } from "./canvas-types";
+import { createUseGesture, dragAction, pinchAction } from "@use-gesture/react";
+import { useRef } from "react";
+import { useSetAtom } from "jotai";
+import { selectedElementAtom } from "@/lib/canvas-atom";
+import { ImageElement } from "./ImageElement";
+import { TextElement } from "./TextElement";
+
+const useGesture = createUseGesture([dragAction, pinchAction])
 
 interface DraggableElementProps {
     element: CanvasElement;
-    isSelected: boolean;
-    onSelect: () => void;
+    onUpdate: (id: string, updates: Partial<CanvasElement>) => void;
+    maxZIndex: number;
 }
 
-const DraggableElement = forwardRef<HTMLDivElement, DraggableElementProps>(
-    ({ element, isSelected, onSelect }, ref) => {
-        const handleClick = (e: React.MouseEvent) => {
-            e.stopPropagation();
-            onSelect();
-        };
+export const DraggableElement = ({ element, onUpdate, maxZIndex }: DraggableElementProps) => {
+    const elementRef = useRef<HTMLDivElement>(null);
+    const setSelectedElement = useSetAtom(selectedElementAtom);
 
-        const elementStyle = {
-            position: "absolute" as const,
-            left: 0,
-            top: 0,
-            transform: `translate(${element.x}px, ${element.y}px) rotate(${element.rotation}deg) scale(${element.scale})`,
-            transformOrigin: "center",
-            cursor: isSelected ? "default" : "pointer", // Pointer to indicate clickable
-            zIndex: element.zIndex,
-            touchAction: "none",
-        };
+    const [style, api] = useSpring(() => ({
+        key: element.id,
+        x: element.x,
+        y: element.y,
+        scale: element.scale,
+        rotateZ: element.rotation,
+        // config: { tension: 300, friction: 30 },
+    }), [element.x, element.y, element.scale, element.rotation]);
 
-        if (element.type === "image") {
-            return (
-                <div
-                    ref={ref}
-                    onClick={handleClick}
-                    style={elementStyle}
-                    className="transition-shadow hover:shadow-lg"
-                >
-                    <div style={{ position: "relative" }}>
-                        <img
-                            src={element.content}
-                            alt="Canvas element"
-                            style={{
-                                width: element.width ? `${element.width}px` : "200px",
-                                height: "auto",
-                                pointerEvents: "none",
-                                borderRadius: "8px",
-                                boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
-                                border: isSelected ? "2px solid #4F46E5" : "none",
-                            }}
-                            draggable={false}
-                        />
-                    </div>
-                </div>
-            );
+
+    useGesture(
+        {
+            // onHover: ({ active, event }) => console.log('hover', event, active),
+            // onMove: ({ event }) => console.log('move', event),
+            onDrag: ({ pinching, cancel, offset: [x, y], last, ...rest }) => {
+                if (pinching) return cancel()
+                api.start({ x, y, immediate: true })
+                if (last) {
+                    onUpdate(element.id, { x, y })
+                }
+            },
+            onPinch: ({ origin: [ox, oy], first, movement: [ms], offset: [s, a], last, memo }) => {
+                if (first) {
+                    const { width, height, x, y } = elementRef.current!.getBoundingClientRect()
+                    const tx = ox - (x + width / 2)
+                    const ty = oy - (y + height / 2)
+                    memo = [style.x.get(), style.y.get(), tx, ty]
+                }
+
+                const x = memo[0] - (ms - 1) * memo[2]
+                const y = memo[1] - (ms - 1) * memo[3]
+                api.start({ scale: s, rotateZ: a, x, y, immediate: true })
+
+                if (last) {
+                    onUpdate(element.id, { scale: s, rotation: a, x, y })
+                }
+                return memo
+            },
+            onClick: ({ event }) => {
+                event.stopPropagation()
+                event.preventDefault()
+                setSelectedElement(element)
+            },
+        },
+        {
+            target: elementRef,
+            drag: { from: () => [style.x.get(), style.y.get()] },
+            pinch: { scaleBounds: { min: 0.1, max: 3 }, rubberband: false },
         }
+    )
 
-        if (element.type === "text") {
-            return (
-                <div
-                    ref={ref}
-                    onClick={handleClick}
-                    style={elementStyle}
-                    className="transition-shadow hover:shadow-lg"
-                >
-                    <div
-                        style={{
-                            position: "relative",
-                            fontSize: "32px",
-                            fontWeight: "bold",
-                            color: "white",
-                            textShadow: "2px 2px 4px rgba(0,0,0,0.5)",
-                            padding: "8px 16px",
-                            whiteSpace: "nowrap",
-                            border: isSelected ? "2px solid #4F46E5" : "none",
-                            borderRadius: "4px",
-                        }}
-                    >
-                        {element.content}
-                    </div>
-                </div>
-            );
-        }
-
-        return null;
+    const baseStyle = {
+        zIndex: element.zIndex,
+        position: 'absolute' as const,
+        top: 0,
+        left: 0,
     }
-);
 
-DraggableElement.displayName = "DraggableElement";
+    if (element.type === "image") {
+        return <ImageElement element={element} ref={elementRef} style={{ ...baseStyle, ...style }} />
+    }
 
-export default DraggableElement;
+    if (element.type === "text") {
+        return <TextElement element={element} ref={elementRef} style={{ ...baseStyle, ...style }} />
+    }
+
+    return null
+}

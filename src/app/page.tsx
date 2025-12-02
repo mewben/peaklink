@@ -1,7 +1,7 @@
 
 import { Button } from "@/components/ui/button";
 import { ChevronLeft } from "lucide-react";
-import { Canvas4 } from "@/components/Canvas4";
+import { Canvas } from "@/components/Canvas";
 
 export default function Home() {
   return (
@@ -18,7 +18,7 @@ export default function Home() {
           <div className="w-10">
           </div>
         </div>
-        <Canvas4 />
+        <Canvas />
 
       </main>
     </div>
