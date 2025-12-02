@@ -1,41 +1,14 @@
-"use client";
-
-import { useGesture } from "@use-gesture/react";
 import { forwardRef } from "react";
 import type { CanvasElement } from "./Canvas";
 
 interface DraggableElementProps {
     element: CanvasElement;
-    onUpdate: (id: string, updates: Partial<CanvasElement>) => void;
     isSelected: boolean;
     onSelect: () => void;
 }
 
 const DraggableElement = forwardRef<HTMLDivElement, DraggableElementProps>(
-    ({ element, onUpdate, isSelected, onSelect }, ref) => {
-        const bind = useGesture(
-            {
-                onDrag: ({ offset: [x, y] }) => {
-                    onUpdate(element.id, { x, y });
-                },
-                onPinch: ({ offset: [scale] }) => {
-                    onUpdate(element.id, { scale });
-                },
-            },
-            {
-                drag: {
-                    from: () => [element.x, element.y],
-                    enabled: !isSelected, // Disable internal drag when selected (Moveable handles it)
-                },
-                pinch: {
-                    from: () => [element.scale, 0],
-                    scaleBounds: { min: 0.2, max: 3 },
-                    preventDefault: true,
-                },
-                eventOptions: { passive: false },
-            }
-        );
-
+    ({ element, isSelected, onSelect }, ref) => {
         const handleClick = (e: React.MouseEvent) => {
             e.stopPropagation();
             onSelect();
@@ -47,7 +20,7 @@ const DraggableElement = forwardRef<HTMLDivElement, DraggableElementProps>(
             top: 0,
             transform: `translate(${element.x}px, ${element.y}px) rotate(${element.rotation}deg) scale(${element.scale})`,
             transformOrigin: "center",
-            cursor: isSelected ? "default" : "grab", // Moveable handles cursor when selected
+            cursor: isSelected ? "default" : "pointer", // Pointer to indicate clickable
             zIndex: element.zIndex,
             touchAction: "none",
         };
@@ -56,10 +29,9 @@ const DraggableElement = forwardRef<HTMLDivElement, DraggableElementProps>(
             return (
                 <div
                     ref={ref}
-                    {...bind()}
                     onClick={handleClick}
                     style={elementStyle}
-                    className="transition-shadow hover:shadow-lg active:cursor-grabbing"
+                    className="transition-shadow hover:shadow-lg"
                 >
                     <div style={{ position: "relative" }}>
                         <img
@@ -84,10 +56,9 @@ const DraggableElement = forwardRef<HTMLDivElement, DraggableElementProps>(
             return (
                 <div
                     ref={ref}
-                    {...bind()}
                     onClick={handleClick}
                     style={elementStyle}
-                    className="transition-shadow hover:shadow-lg active:cursor-grabbing"
+                    className="transition-shadow hover:shadow-lg"
                 >
                     <div
                         style={{

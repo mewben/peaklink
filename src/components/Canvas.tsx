@@ -123,14 +123,24 @@ export default function Canvas() {
         setSelectedElementId(id);
     };
 
+    const selectedElement = elements.find(el => el.id === selectedElementId);
+
+    const moveableRef = useRef<Moveable>(null);
+
+    useEffect(() => {
+        // Force Moveable to update its rect when the selected element's properties change
+        // This ensures handles stay synced if the element is modified by internal gestures
+        if (moveableRef.current) {
+            moveableRef.current.updateRect();
+        }
+    }, [selectedElement]);
+
     const handleCanvasClick = (e: React.MouseEvent) => {
         // Only deselect if clicking directly on the background or grid
         if (e.target === e.currentTarget || (e.target as HTMLElement).classList.contains("absolute")) {
             setSelectedElementId(null);
         }
     };
-
-    const selectedElement = elements.find(el => el.id === selectedElementId);
 
     return (
         <div className="w-full flex flex-col items-center justify-center py-8">
@@ -168,7 +178,7 @@ export default function Canvas() {
             {/* Canvas Container with 9:16 aspect ratio */}
             <div
                 ref={canvasRef}
-                className="relative w-[80%] rounded-lg shadow-lg overflow-hidden"
+                className="relative w-[80%] rounded-lg shadow-lg" // Removed overflow-hidden
                 style={{
                     aspectRatio: "9 / 16",
                     maxHeight: "calc(100vh - 200px)",
@@ -177,7 +187,7 @@ export default function Canvas() {
             >
                 {/* Background Image */}
                 <div
-                    className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+                    className="absolute inset-0 bg-cover bg-center bg-no-repeat rounded-lg overflow-hidden" // Added rounded/overflow here to clip background only
                     style={{
                         backgroundImage: `url(${CANVAS_BACKGROUNDS[currentBgIndex]})`,
                     }}
@@ -191,7 +201,6 @@ export default function Canvas() {
                             elementRefs.current[element.id] = el;
                         }}
                         element={element}
-                        onUpdate={handleUpdateElement}
                         isSelected={selectedElementId === element.id}
                         onSelect={() => handleSelectElement(element.id)}
                     />
@@ -200,6 +209,7 @@ export default function Canvas() {
                 {/* Moveable Controller */}
                 {selectedElement && elementRefs.current[selectedElement.id] && (
                     <Moveable
+                        ref={moveableRef}
                         target={elementRefs.current[selectedElement.id]}
                         draggable={true}
                         throttleDrag={0}
@@ -233,8 +243,8 @@ export default function Canvas() {
                                 rotation: beforeRotate,
                             });
                         }}
+                        pinchable={true}
                         snappable={true}
-                        bounds={{ left: 0, top: 0, right: 0, bottom: 0, position: "css" }}
                     />
                 )}
 
