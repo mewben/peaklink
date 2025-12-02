@@ -65,8 +65,9 @@ export const DraggableElement = ({ element, onUpdate, maxZIndex }: DraggableElem
         },
         {
             target: elementRef,
-            drag: { from: () => [style.x.get(), style.y.get()] },
+            drag: { from: () => [style.x.get(), style.y.get()], filterTaps: true },
             pinch: { scaleBounds: { min: 0.1, max: 3 }, rubberband: false },
+
         }
     )
 

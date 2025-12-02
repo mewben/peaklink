@@ -8,6 +8,7 @@ import { useSetAtom } from "jotai";
 import { selectedElementAtom } from "@/lib/canvas-atom";
 import { Button } from "./ui/button";
 import html2canvas from "html2canvas-pro";
+import { TextUpdateDrawer } from "./TextUpdateDrawer";
 
 // Array of background images
 const CANVAS_BACKGROUNDS = [
@@ -280,6 +281,7 @@ export const Canvas = () => {
             <div className="absolute bottom-6 left-0 right-0 w-full p-6">
                 <Button variant="default" className="w-full rounded-full" size="lg" onClick={handleClickNext}>Next</Button>
             </div>
+            <TextUpdateDrawer onUpdate={handleUpdateElement} />
         </>
     )
 }
