@@ -4,6 +4,7 @@ import { useRef, useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { RefreshCw, Type, Image } from "lucide-react";
 import DraggableElement from "./DraggableElement";
+import Moveable, { OnDrag, OnScale, OnRotate } from "react-moveable";
 
 export interface CanvasElement {
     id: string;
@@ -51,11 +52,11 @@ const INITIAL_ELEMENTS: CanvasElement[] = [
     {
         id: '3',
         type: 'text',
-        content: 'My New Finds',
+        content: 'Peak Story',
         x: 100,
         y: 100,
         rotation: -5,
-        scale: 1.2,
+        scale: 1,
         zIndex: 3,
     },
 ];
@@ -64,6 +65,8 @@ export default function Canvas() {
     const canvasRef = useRef<HTMLDivElement>(null);
     const [currentBgIndex, setCurrentBgIndex] = useState(0);
     const [elements, setElements] = useState<CanvasElement[]>(INITIAL_ELEMENTS);
+    const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
+    const elementRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
     // Prevent default touch behavior on canvas to stop page zoom
     useEffect(() => {
@@ -116,6 +119,19 @@ export default function Canvas() {
         );
     };
 
+    const handleSelectElement = (id: string) => {
+        setSelectedElementId(id);
+    };
+
+    const handleCanvasClick = (e: React.MouseEvent) => {
+        // Only deselect if clicking directly on the background or grid
+        if (e.target === e.currentTarget || (e.target as HTMLElement).classList.contains("absolute")) {
+            setSelectedElementId(null);
+        }
+    };
+
+    const selectedElement = elements.find(el => el.id === selectedElementId);
+
     return (
         <div className="w-full flex flex-col items-center justify-center py-8">
             {/* Toolbar Section */}
@@ -156,8 +172,8 @@ export default function Canvas() {
                 style={{
                     aspectRatio: "9 / 16",
                     maxHeight: "calc(100vh - 200px)",
-                    touchAction: "none",
                 }}
+                onClick={handleCanvasClick}
             >
                 {/* Background Image */}
                 <div
@@ -171,19 +187,65 @@ export default function Canvas() {
                 {elements.map((element) => (
                     <DraggableElement
                         key={element.id}
+                        ref={(el) => {
+                            elementRefs.current[element.id] = el;
+                        }}
                         element={element}
                         onUpdate={handleUpdateElement}
+                        isSelected={selectedElementId === element.id}
+                        onSelect={() => handleSelectElement(element.id)}
                     />
                 ))}
 
-                {/* Grid overlay for design guidance (optional) */}
+                {/* Moveable Controller */}
+                {selectedElement && elementRefs.current[selectedElement.id] && (
+                    <Moveable
+                        target={elementRefs.current[selectedElement.id]}
+                        draggable={true}
+                        throttleDrag={0}
+                        startDragRotate={0}
+                        throttleDragRotate={0}
+                        zoom={1}
+                        origin={false}
+                        padding={{ left: 0, top: 0, right: 0, bottom: 0 }}
+                        onDrag={({ beforeTranslate }) => {
+                            handleUpdateElement(selectedElement.id, {
+                                x: beforeTranslate[0],
+                                y: beforeTranslate[1],
+                            });
+                        }}
+                        scalable={true}
+                        keepRatio={true}
+                        throttleScale={0}
+                        renderDirections={["nw", "n", "ne", "w", "e", "sw", "s", "se"]}
+                        onScale={({ drag, scale }) => {
+                            handleUpdateElement(selectedElement.id, {
+                                scale: scale[0],
+                                x: drag.beforeTranslate[0],
+                                y: drag.beforeTranslate[1],
+                            });
+                        }}
+                        rotatable={true}
+                        throttleRotate={0}
+                        rotationPosition={"top"}
+                        onRotate={({ beforeRotate }) => {
+                            handleUpdateElement(selectedElement.id, {
+                                rotation: beforeRotate,
+                            });
+                        }}
+                        snappable={true}
+                        bounds={{ left: 0, top: 0, right: 0, bottom: 0, position: "css" }}
+                    />
+                )}
+
+                {/* Grid overlay */}
                 <div
-                    className="absolute inset-0 pointer-events-none opacity-10"
+                    className="absolute inset-0 pointer-events-none opacity-30"
                     style={{
                         backgroundImage: `
-              linear-gradient(to right, #00000020 1px, transparent 1px),
-              linear-gradient(to bottom, #00000020 1px, transparent 1px)
-            `,
+                            linear-gradient(to right, #00000020 1px, transparent 1px),
+                            linear-gradient(to bottom, #00000020 1px, transparent 1px)
+                        `,
                         backgroundSize: "40px 40px",
                     }}
                 />
