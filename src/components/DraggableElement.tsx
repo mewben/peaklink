@@ -53,8 +53,8 @@ export default function DraggableElement({ element, onUpdate }: DraggableElement
                     src={element.content}
                     alt="Canvas element"
                     style={{
-                        width: element.width ? `${element.width}px` : "auto",
-                        height: element.height ? `${element.height}px` : "auto",
+                        width: element.width ? `${element.width}px` : "200px",
+                        height: "auto",
                         pointerEvents: "none",
                         borderRadius: "8px",
                         boxShadow: "0 2px 8px rgba(0,0,0,0.2)",

@@ -35,8 +35,7 @@ const INITIAL_ELEMENTS: CanvasElement[] = [
         rotation: 0,
         scale: 1,
         zIndex: 1,
-        width: 300,
-        height: 200,
+        width: 200,
     },
     {
         id: '2',
@@ -47,8 +46,7 @@ const INITIAL_ELEMENTS: CanvasElement[] = [
         rotation: 10,
         scale: 1,
         zIndex: 2,
-        width: 300,
-        height: 200,
+        width: 200,
     },
     {
         id: '3',
